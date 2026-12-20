@@ -108,7 +108,7 @@ svg.trend circle{fill:var(--a)}
 
 <section class="pg" data-p="convertir" data-t="💱 Convertir">
  <div class="card">
-  <div class="row"><input id="amount" type="text" inputmode="decimal" value="100" aria-label="Monto"><select id="from" aria-label="Moneda de origen"></select></div>
+  <div class="row"><input id="amount" type="text" inputmode="decimal" value="" placeholder="Escribe un monto" aria-label="Monto" onfocus="this.select()" autocomplete="off"><select id="from" aria-label="Moneda de origen"></select></div>
   <div class="swap"><button id="swap" type="button">⇅ Invertir</button><button id="fav" type="button" class="ghost" aria-label="Favorita">☆ Favorita</button></div>
   <select id="to" aria-label="Moneda de destino"></select>
   <div class="pair" id="pair"></div>
@@ -199,7 +199,7 @@ function convert(){
   const a=parse($("amount").value),f=$("from").value,t=$("to").value;
   $("fav").textContent=favs.includes(t)?"★ Favorita":"☆ Favorita";
   $("pair").innerHTML=`<span>${flag(f,1)}<b>${f}</b></span><span class="ar">→</span><span>${flag(t,1)}<b>${t}</b></span>`;
-  if(a===null||a<0){$("result").textContent="Escribe un monto válido";$("rate").textContent="";return}
+  if(a===null||a<0){$("result").textContent=$("amount").value.trim()===""?"Escribe un monto arriba":"Escribe un monto válido";$("rate").textContent="";return}
   const r=getRate(f,t),own=custom[f+">"+t]||custom[t+">"+f];
   $("result").textContent=fmt(a*r,t)+" "+t;
   $("rate").textContent="1 "+f+" = "+new Intl.NumberFormat("es-PY",{maximumSignificantDigits:6}).format(r)+" "+t+(own?" · tu cotización":"");
@@ -210,8 +210,8 @@ function showStatus(live){
   $("status").textContent=(live?"Actualizado: ":"Última cotización guardada: ")+new Date(updated).toLocaleString("es-PY",{dateStyle:"medium",timeStyle:"short"});
 }
 function drawFavs(){
-  const a=parse($("amount").value)||0,f=$("from").value,l=favs.filter(c=>c!==f&&rates[c]);
-  $("favs").innerHTML=l.length?l.map((c,i)=>`<button type="button" class="fc" data-c="${c}" style="background:linear-gradient(135deg,${PAL[i%PAL.length]},color-mix(in srgb,${PAL[i%PAL.length]} 60%,#000))"><b>${flag(c)}${c} · ${cname(c)}</b><span>${fmt(a*getRate(f,c),c)}</span></button>`).join(""):empty("Aún no tienes favoritas. Elige una moneda de destino y toca ☆ Favorita.");
+  const raw=parse($("amount").value),a=raw||0,f=$("from").value,l=favs.filter(c=>c!==f&&rates[c]);
+  $("favs").innerHTML=l.length?l.map((c,i)=>`<button type="button" class="fc" data-c="${c}" style="background:linear-gradient(135deg,${PAL[i%PAL.length]},color-mix(in srgb,${PAL[i%PAL.length]} 60%,#000))"><b>${flag(c)}${c} · ${cname(c)}</b><span>${raw===null?"—":fmt(a*getRate(f,c),c)}</span></button>`).join(""):empty("Aún no tienes favoritas. Elige una moneda de destino y toca ☆ Favorita.");
 }
 function drawQuick(){
   const f=$("from").value,t=$("to").value,r=getRate(f,t);
